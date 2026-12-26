@@ -1,0 +1,30 @@
+name: Docker
+
+# Dockerfile まわりを変えた PR で、イメージがビルドできるかだけを確かめる(push しない)。
+# Rust のフルビルドで時間がかかるので、関係するファイルが変わったときだけ動かす。
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - compose.yaml
+      - tools/fetch-ort.sh
+      - .github/workflows/docker-check.yml
+      - .github/workflows/release.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

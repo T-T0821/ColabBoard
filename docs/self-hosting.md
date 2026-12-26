@@ -21,6 +21,13 @@ docker compose up -d          # → http://localhost:8080
 `compose.yaml` は、`colabboard-data` ボリュームの `/data` にボードとアカウントを保存します。`docker compose down` してもデータは残ります
 (消すときは `docker compose down -v`)。
 
+ビルド済みのイメージ(`v*` のタグを打つたびに [release.yml](../.github/workflows/release.yml) が GHCR に push する。linux/amd64)を使うなら、ビルドは要りません。
+`compose.yaml` の `build: .` を消して `image: ghcr.io/t-t0821/colabboard:latest`(または `:0.1.0` のように版を固定)にするか、次のように動かします。
+
+```sh
+docker run -d --name colabboard -p 8080:8080 -v colabboard-data:/data --restart unless-stopped ghcr.io/t-t0821/colabboard:latest
+```
+
 Compose を使わない場合:
 
 ```sh
@@ -31,12 +38,15 @@ docker run -d --name colabboard -p 8080:8080 -v colabboard-data:/data --restart 
 - イメージは distroless(シェルなし)で、uid 65532 の一般ユーザーとして動きます
 - `HEALTHCHECK` は `board-server healthcheck`(自分の `/healthz` を確かめる)。`docker ps` で状態が見えます
 - 環境変数は `-e` か `compose.yaml` の `environment:` で渡します([一覧](#環境変数))
+- **HTTPS で公開するときは必ず `COOKIE_SECURE=1` にしてください**(`compose.yaml` では `COOKIE_SECURE: "1"`)。既定の `0` のままだとログイン Cookie に `Secure` が付かず、HSTS も返しません。前段のリバースプロキシの設定は [HTTPS とリバースプロキシ](#https-とリバースプロキシ)
 - 初回のビルドは Rust のコンパイルで 10 分ほどかかります。2 回目からはキャッシュが効きます
 
 ## 2. 単一バイナリ
 
 `embed` 機能付きでビルドすると、Web クライアント(HTML・WASM・フォントなど)がサーバーのバイナリに埋め込まれます。
 できたファイル 1 つをサーバーにコピーするだけで動きます。
+
+Linux(x86_64 / aarch64)向けのビルド済みバイナリは [GitHub Releases](https://github.com/T-T0821/ColabBoard/releases) に添付しています(`graboard-server-<版>-<ターゲット>.tar.gz`、中身は `board-server`)。自分でビルドするなら次のとおりです。
 
 ```sh
 rustup target add wasm32-unknown-unknown
