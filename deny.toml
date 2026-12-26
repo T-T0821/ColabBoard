@@ -1,0 +1,63 @@
+# cargo-deny の設定(`cargo deny check`)。CI の deny ジョブで、ルートのワークスペースと
+# crates/board-desktop(別のワークスペース)の両方に使う。
+# https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+all-features = true
+
+# 既知の脆弱性・メンテナンスされていないクレート(RustSec)。
+[advisories]
+version = 2
+yanked = "deny"
+ignore = []
+
+# 依存のライセンス。いま使っているもののうち、MIT OR Apache-2.0 での配布と両立する寛容なものだけを許す。
+# 新しいライセンスが必要になったら、確かめてからここに足す(GPL / LGPL などのコピーレフトは足さない)。
+[licenses]
+version = 2
+confidence-threshold = 0.93
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+# デスクトップアプリ(Tauri)だけが使う MPL-2.0 のクレート。MPL-2.0 はファイル単位のコピーレフトなので、
+# 全体では許さず、Tauri が引くこれらだけを例外にする(手を加えずに使う前提)。
+exceptions = [
+    { crate = "cssparser", allow = ["MPL-2.0"] },
+    { crate = "cssparser-macros", allow = ["MPL-2.0"] },
+    { crate = "dtoa-short", allow = ["MPL-2.0"] },
+    { crate = "option-ext", allow = ["MPL-2.0"] },
+    { crate = "selectors", allow = ["MPL-2.0"] },
+]
+
+# このリポジトリのクレート(board-*)はチェックしない(ライセンスは Cargo.toml の MIT OR Apache-2.0)。
+[licenses.private]
+ignore = true
+
+[bans]
+# wgpu・candle などが別の版を引くので、重複は警告だけにする。
+multiple-versions = "warn"
+# ワークスペース内のクレートどうしは版を書かない path 依存でつないでいて、cargo-deny はそれをワイルドカードとみなす
+# (allow-wildcard-paths は publish = false のクレートにしか効かない)。crates.io からの依存は Cargo.lock で固定されている。
+wildcards = "allow"
+deny = []
+skip = []
+
+# crates.io 以外からの取得を禁止する。
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
