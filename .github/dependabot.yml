@@ -1,0 +1,41 @@
+# 依存の更新を週 1 回まとめて提案する(PR の数を抑えるため、エコシステムごとに 1 つにまとめる)。
+version: 2
+updates:
+  # ルートのワークスペース(サーバー・Web クライアント・CLI など)
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # デスクトップアプリ(別のワークスペースで、Cargo.lock も別)
+  - package-ecosystem: cargo
+    directory: /crates/board-desktop
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo-desktop:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # 本番用の Dockerfile と Dev Container のベースイメージ
+  - package-ecosystem: docker
+    directories: ["/", "/.devcontainer"]
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ["*"]

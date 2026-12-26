@@ -9,6 +9,9 @@ services:
       - colabboard-data:/data
     environment:
       RUST_LOG: info
+      # HTTPS で公開する(前段にリバースプロキシを置く)ときは必ず "1" にする。ログイン Cookie に Secure を付け、HSTS も返す。
+      # http のまま(社内の http や localhost で試すとき)は "0"。Secure 付きの Cookie はブラウザが http では送らないことがある。
+      COOKIE_SECURE: "0"
     restart: unless-stopped
 
 volumes:
