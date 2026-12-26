@@ -491,7 +491,9 @@ npm run record          # → docs/images/perf-100k.gif と perf-100k.mp4
 
 ## ライセンス
 
-MIT OR Apache-2.0
+MIT OR Apache-2.0([LICENSE-MIT](LICENSE-MIT)・[LICENSE-APACHE](LICENSE-APACHE))。同梱している第三者のデータとそのライセンスは [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にまとめている。
+
+コントリビューションの手引きは [CONTRIBUTING.md](CONTRIBUTING.md)、脆弱性の報告は [SECURITY.md](SECURITY.md)。
 
 ブラウザ内 AI を NPU / GPU で動かすときに使う [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) は MIT ライセンス(リポジトリには含めず、`tools/fetch-ort.sh` で取り込む)。
 
