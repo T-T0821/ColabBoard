@@ -30,7 +30,7 @@ board-core = { path = "crates/board-core" }
 board-types = { path = "crates/board-types" }
 board-render = { path = "crates/board-render" }
 board-export = { path = "crates/board-export" }
-glam = { version = "0.30", features = ["bytemuck"] }
+glam = { version = "0.34", features = ["bytemuck"] }
 bytemuck = { version = "1", features = ["derive"] }
 wgpu = { version = "30", default-features = false, features = ["wgsl", "webgpu", "webgl", "std"] }
 log = "0.4"
