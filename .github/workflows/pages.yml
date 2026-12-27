@@ -24,7 +24,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -35,14 +35,14 @@ jobs:
       # Pages は https://<owner>.github.io/<リポジトリ名>/ で配信するので、その下を基準にする。
       # パスは Pages の設定から取る(独自ドメインなら空になり、ルートで配信する)。
       - id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: trunk build
         working-directory: crates/board-web
         run: trunk build --release --public-url "${{ steps.pages.outputs.base_path }}/"
       # Pages は自分で圧縮して返すので、配信用に作った .br / .gz は要らない。
       - name: remove precompressed files
         run: find crates/board-web/dist -name '*.br' -delete -o -name '*.gz' -delete
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: crates/board-web/dist
 
@@ -54,4 +54,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
